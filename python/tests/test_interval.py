@@ -74,3 +74,15 @@ def test_interval_arithmetic_and_repr():
     exact = FloatDPExactInterval(FloatDP(0,dp),FloatDP(1,dp))
     approximate = FloatDPApproximateInterval(exact)
     cast_exact(approximate)
+
+
+def test_interval_activations():
+    dp = DoublePrecision()
+    lower = FloatDPLowerBound(exact(-0.5), dp)
+    upper = FloatDPUpperBound(exact(0.5), dp)
+    interval = FloatDPUpperInterval(lower, upper)
+    for activation in (tanh, sigmoid, softplus):
+        result = activation(interval)
+        assert type(result) is FloatDPUpperInterval
+        assert result.lower_bound().raw() == activation(lower).raw()
+        assert result.upper_bound().raw() == activation(upper).raw()

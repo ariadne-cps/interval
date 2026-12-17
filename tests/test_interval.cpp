@@ -118,6 +118,15 @@ Void test_upper_interval_implementation(Ariadne::Testing::Context& context, type
     ARIADNE_TESTING_EXPECT_NO_THROW_CTX(context, asin(trig));
     ARIADNE_TESTING_EXPECT_NO_THROW_CTX(context, acos(trig));
     ARIADNE_TESTING_EXPECT_NO_THROW_CTX(context, atan(trig));
+    const auto check_activation = [&]<class OP>(OP op) {
+        const I actual = op(trig);
+        const Bounds<F> expected = op(Bounds<F>(minus_half, half));
+        ARIADNE_TESTING_EXPECT_EQUAL_CTX(context, actual.lower_bound().raw(), expected.lower_raw());
+        ARIADNE_TESTING_EXPECT_EQUAL_CTX(context, actual.upper_bound().raw(), expected.upper_raw());
+    };
+    check_activation(Tanh{});
+    check_activation(Sigmoid{});
+    check_activation(Softplus{});
 
     ARIADNE_TESTING_EXPECT_NO_THROW_CTX(context, mag(x));
     ARIADNE_TESTING_EXPECT_NO_THROW_CTX(context, mig(x));

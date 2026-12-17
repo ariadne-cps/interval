@@ -128,6 +128,18 @@ inline Interval<UpperBound<F>> tanh(const Interval<UpperBound<F>>& ivl) {
     return Interval<UpperBound<F>>(tanh(ivl.lower_bound()), tanh(ivl.upper_bound()));
 }
 
+/** @brief Return the logistic sigmoid using directed endpoint bounds. */
+template<class F>
+inline Interval<UpperBound<F>> sigmoid(const Interval<UpperBound<F>>& ivl) {
+    return Interval<UpperBound<F>>(sigmoid(ivl.lower_bound()), sigmoid(ivl.upper_bound()));
+}
+
+/** @brief Return the softplus using directed endpoint bounds. */
+template<class F>
+inline Interval<UpperBound<F>> softplus(const Interval<UpperBound<F>>& ivl) {
+    return Interval<UpperBound<F>>(softplus(ivl.lower_bound()), softplus(ivl.upper_bound()));
+}
+
 /** @brief Return the lower bound. */
 template<class U>
 inline auto lower_bound(const Interval<U>& ivl) -> decltype(ivl.lower_bound()) { return ivl.lower_bound(); }
