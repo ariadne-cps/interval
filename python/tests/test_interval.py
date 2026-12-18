@@ -101,6 +101,34 @@ def test_mp_interval_generics():
     assert upper_interval.upper_bound().raw().precision().bits() == 128
 
 
+def test_mp_interval_literal_construction():
+    # The existing C++ conversion supplies the library's default precision;
+    # neither the binding nor the test should hard-code that default.
+    default_interval = FloatMPExactInterval(DyadicInterval(Dyadic(1), Dyadic(2)))
+    default_bits = default_interval.upper_bound().precision().bits()
+    explicit_pr = MultiplePrecision(160)
+    dyadic_pair = (Dyadic(1), Dyadic(2))
+
+    def check(interval, interval_type, bits):
+        assert type(interval) is interval_type
+        for endpoint, expected in ((interval.lower_bound(), 1),
+                                   (interval.upper_bound(), 2)):
+            assert endpoint.precision().bits() == bits
+            raw = endpoint if isinstance(endpoint, FloatMP) else endpoint.raw()
+            assert raw == FloatMP(expected, MultiplePrecision(bits))
+
+    for interval_type in (FloatMPExactInterval, FloatMPUpperInterval,
+                          FloatMPLowerInterval, FloatMPApproximateInterval):
+        check(interval_type("1", "2"), interval_type, default_bits)
+        check(interval_type(("1", "2")), interval_type, default_bits)
+        check(interval_type({"1": "2"}), interval_type, default_bits)
+        check(interval_type(dyadic_pair), interval_type, default_bits)
+        explicit_interval = interval_type("1", "2", explicit_pr)
+        check(explicit_interval, interval_type, 160)
+        typed_pair = (explicit_interval.lower_bound(), explicit_interval.upper_bound())
+        check(interval_type(typed_pair), interval_type, 160)
+
+
 def test_interval_elementary_operations():
     for raw, bounds, lower, upper, interval_type, pr in (
         (FloatDP, FloatDPBounds, FloatDPLowerBound, FloatDPUpperBound,

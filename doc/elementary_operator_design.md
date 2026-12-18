@@ -36,3 +36,24 @@ identified in the indexed Interval sources. No other dependency changes.
 The formatted Numeric gate is mandatory before publication; Interval
 functional gates and the maintainer's apply-format checkpoint precede
 Algebra. No local build or apply-format.
+
+## EOP-04 — Use native default precision for MP interval literals (18 December 2026)
+
+EOP-03 passed Coverage, Sanitizers and Format, but the platform build
+workflows failed. The supplied Clang 16 log reports nine instantiation
+errors in interval_submodule.cpp: the literal and string constructors
+try to default-construct MultiplePrecision, which requires a bit count.
+The failure is in Interval's existing generic binding helpers exposed by
+the new MP registrations, not in Numeric's precision type.
+Replace all five default-construction sites with the corresponding
+RawFloatType<PrecisionType<T>>::get_default_precision() lookup, matching
+the C++ Interval conversion constructors. Preserve DP behavior and use
+Numeric's current native MP default rather than an arbitrary bit count.
+Explicit precision and typed endpoints retain their precision. Add tests
+for all four MP interval representations, string/tuple/dict and Dyadic
+literal construction, explicit precision, and typed tuples. Compare the
+implicit default against the C++ DyadicInterval conversion and check
+native endpoints. Keep the EOP-03 tests and all arithmetic unchanged.
+No Gitlink, numerical kernel, format or workflow changes. CI pending;
+no local build. The combined campaign remains in Interval until the
+functional gate and maintainer format checkpoint are satisfied.

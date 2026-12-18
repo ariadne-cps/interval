@@ -45,13 +45,13 @@ X from_python_object_or_literal_allowing_default_precision(pybind11::handle h) {
     }
     if constexpr (ConstructibleGivenDefaultPrecision<X, String>) {
         try {
-            PrecisionType<X> pr;
+            auto pr = RawFloatType<PrecisionType<X>>::get_default_precision();
             return X(pybind11::cast<String>(h), pr);
         } catch (pybind11::cast_error &) {
         }
     }
     if constexpr (ConstructibleGivenDefaultPrecision<X, Dyadic>) {
-        PrecisionType<X> pr;
+        auto pr = RawFloatType<PrecisionType<X>>::get_default_precision();
         try {
             return X(pybind11::cast<Dyadic>(h), pr);
         } catch (pybind11::cast_error &) {
@@ -127,15 +127,15 @@ Void export_interval(pybind11::module &module, std::string name = python_class_n
         interval_class.def(pybind11::init([](String lb, String ub) { return IntervalType(LowerBoundType(lb), UpperBoundType(ub)); }));
     } else if constexpr (ConstructibleGivenDefaultPrecision<UpperBoundType, String>) {
         interval_class.def(pybind11::init([](String lb, String ub) {
-            PrecisionType<UpperBoundType> pr;
+            auto pr = RawFloatType<PrecisionType<UpperBoundType>>::get_default_precision();
             return IntervalType(LowerBoundType(lb,pr),UpperBoundType(ub,pr)); }));
     } else if constexpr (ConstructibleGivenDefaultPrecision<UpperBoundType, Decimal>) {
         interval_class.def(pybind11::init([](String lb, String ub) {
-            PrecisionType<UpperBoundType> pr;
+            auto pr = RawFloatType<PrecisionType<UpperBoundType>>::get_default_precision();
             return IntervalType(LowerBoundType(Decimal(lb),pr),UpperBoundType(Decimal(ub),pr)); }));
     } else if constexpr (ConstructibleGivenDefaultPrecision<UpperBoundType, Dyadic>) {
         interval_class.def(pybind11::init([](String lb, String ub) {
-            PrecisionType<UpperBoundType> pr;
+            auto pr = RawFloatType<PrecisionType<UpperBoundType>>::get_default_precision();
             return IntervalType(LowerBoundType(Dyadic(lb),pr),UpperBoundType(Dyadic(ub),pr)); }));
     }
 
