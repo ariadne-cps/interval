@@ -57,3 +57,14 @@ native endpoints. Keep the EOP-03 tests and all arithmetic unchanged.
 No Gitlink, numerical kernel, format or workflow changes. CI pending;
 no local build. The combined campaign remains in Interval until the
 functional gate and maintainer format checkpoint are satisfied.
+
+## EOP-05 — Avoid shadowing the global infinity constant (18 December 2026)
+
+EOP-04 passed Ubuntu, macOS, Sanitizers, Coverage and Format. Windows
+MSVC rejected the EOP-03 semantic test under /WX with C4459: the local
+variable infinity hides Ariadne::infinity declared in numeric/real.hpp.
+Rename only that test-local variable to infinite_endpoint, preserving
+its type, initialization and all four references (declaration and three
+uses). No numerical, binding, test expectation or Gitlink changes.
+Keep the combined elementary-operation and dyadic-tag campaigns in
+Interval until all six workflows pass; no local build or apply-format.

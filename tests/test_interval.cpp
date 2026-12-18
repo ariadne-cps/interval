@@ -199,11 +199,11 @@ Void test_upper_interval_elementary_operations(Ariadne::Testing::Context& contex
     check_native(Acos{}, trig);
 
     // Independent domain and endpoint cases.
-    const F infinity = F::inf(pr);
-    const I whole(-infinity, infinity);
+    const F infinite_endpoint = F::inf(pr);
+    const I whole(-infinite_endpoint, infinite_endpoint);
     check_unary(Rec{}, crossing, whole);
     check_unary(Tan{}, interval(1, 2), whole);
-    check_unary(Log{}, interval(-1, 1), I(-infinity, F(0, pr)));
+    check_unary(Log{}, interval(-1, 1), I(-infinite_endpoint, F(0, pr)));
     const I empty_sqrt = sqrt(interval(-4, -1));
     const I empty_log = log(interval(-2, 0));
     const I empty_asin = asin(interval(2, 3));
