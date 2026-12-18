@@ -151,6 +151,91 @@ Void test_upper_interval_implementation(Ariadne::Testing::Context& context, type
     ARIADNE_TESTING_EXPECT_NO_THROW_CTX(context, class_name<Interval<F>>());
 }
 
+// Check numerical meaning and the operator variants, not just successful calls.
+// UpperInterval has geometric sqrt semantics; use Bounds for the principal root.
+template<class F>
+Void test_upper_interval_elementary_operations(Ariadne::Testing::Context& context, typename F::PrecisionType pr) {
+    using I = Interval<UpperBound<F>>;
+    using B = Bounds<F>;
+    const auto interval = [pr](auto l, auto u) { return I(F(l, pr), F(u, pr)); };
+    const auto check_same = [&](const I& actual, const I& expected) {
+        ARIADNE_TESTING_EXPECT_EQUAL_CTX(context, actual.lower_bound().raw(), expected.lower_bound().raw());
+        ARIADNE_TESTING_EXPECT_EQUAL_CTX(context, actual.upper_bound().raw(), expected.upper_bound().raw());
+    };
+    const auto check_unary = [&]<class OP>(OP op, const I& input, const I& expected) {
+        check_same(op(input), expected);
+        check_same(UnaryElementaryOperator(op.code())(input), expected);
+        if constexpr (!Same<OP, Nul> && !Same<OP, Abs>) {
+            check_same(UnaryTranscendentalOperator(op.code())(input), expected);
+        }
+    };
+    const I x = interval(1, 2), y = interval(2, 4), crossing = interval(-1, 2);
+    check_unary(Nul{}, crossing, interval(0, 0));
+    check_unary(Pos{}, crossing, crossing);
+    check_unary(Neg{}, crossing, interval(-2, 1));
+    check_unary(Hlf{}, crossing, interval(-0.5_x, 1));
+    check_unary(Rec{}, x, interval(0.5_x, 1));
+    check_unary(Sqr{}, crossing, interval(0, 4));
+    check_unary(Abs{}, crossing, interval(0, 2));
+    check_unary(Sqrt{}, interval(4, 9), interval(-3, 3));
+    check_unary(Sqrt{}, interval(-4, 9), interval(-3, 3));
+    check_unary(Sqrt{}, interval(-4, 0), interval(0, 0));
+
+    const I trig = interval(-0.5_x, 0.5_x);
+    const auto check_native = [&]<class OP>(OP op, const I& input) {
+        const B expected = op(cast_singleton(input));
+        check_unary(op, input, make_interval(expected));
+    };
+    check_native(Exp{}, x);
+    check_native(Log{}, x);
+    check_native(Sin{}, trig);
+    check_native(Cos{}, trig);
+    check_native(Tan{}, trig);
+    check_native(Tanh{}, trig);
+    check_native(Sigmoid{}, trig);
+    check_native(Softplus{}, trig);
+    check_native(Atan{}, trig);
+    check_native(Asin{}, trig);
+    check_native(Acos{}, trig);
+
+    // Independent domain and endpoint cases.
+    const F infinity = F::inf(pr);
+    const I whole(-infinity, infinity);
+    check_unary(Rec{}, crossing, whole);
+    check_unary(Tan{}, interval(1, 2), whole);
+    check_unary(Log{}, interval(-1, 1), I(-infinity, F(0, pr)));
+    const I empty_sqrt = sqrt(interval(-4, -1));
+    const I empty_log = log(interval(-2, 0));
+    const I empty_asin = asin(interval(2, 3));
+    const I empty_acos = acos(interval(-3, -2));
+    ARIADNE_TESTING_PROVE_CTX(context, empty_sqrt.lower_bound().raw() > empty_sqrt.upper_bound().raw());
+    ARIADNE_TESTING_PROVE_CTX(context, empty_log.lower_bound().raw() > empty_log.upper_bound().raw());
+    ARIADNE_TESTING_PROVE_CTX(context, empty_asin.lower_bound().raw() > empty_asin.upper_bound().raw());
+    ARIADNE_TESTING_PROVE_CTX(context, empty_acos.lower_bound().raw() > empty_acos.upper_bound().raw());
+    check_unary(Asin{}, interval(-2, 0), I(asin(down, F(-1, pr)), F(0, pr)));
+    check_unary(Acos{}, interval(0, 2), I(F(0, pr), acos(up, F(0, pr))));
+    check_unary(Exp{}, interval(0, 0), interval(1, 1));
+    check_unary(Sigmoid{}, interval(0, 0), interval(0.5_x, 0.5_x));
+
+    const auto check_binary = [&]<class OP>(OP op, const I& a, const I& b, const I& expected) {
+        check_same(op(a, b), expected);
+        check_same(BinaryElementaryOperator(op.code())(a, b), expected);
+    };
+    check_binary(Add{}, x, y, interval(3, 6));
+    check_binary(Sub{}, x, y, interval(-3, 0));
+    check_binary(Mul{}, x, y, interval(2, 8));
+    check_binary(Div{}, x, y, interval(0.25_x, 1));
+    check_binary(Min{}, crossing, y, interval(-1, 2));
+    check_binary(Max{}, crossing, y, interval(2, 4));
+    check_same(fma(x, y, interval(-1, 1)), interval(1, 9));
+    check_same(TernaryArithmeticOperator(Fma{})(x, y, interval(-1, 1)), interval(1, 9));
+    check_same(pow(crossing, Nat(2)), interval(0, 4));
+    check_same(pow(crossing, Int(3)), interval(-1, 8));
+    check_same(pow(x, Int(-2)), interval(0.25_x, 1));
+    check_same(pow(interval(0, 0), Int(0)), interval(1, 1));
+    check_same(GradedElementaryOperator(Pow{})(x, Int(-2)), interval(0.25_x, 1));
+}
+
 } // namespace
 
 class TestIntervalType : public Ariadne::Testing::ContextFixture {
@@ -168,6 +253,7 @@ class TestIntervalType : public Ariadne::Testing::ContextFixture {
     Void test_geometric_predicates();
     Void test_arithmetic();
     Void test_implementation_coverage();
+    Void test_elementary_operations();
     Void regression_tests();
 };
 
@@ -352,6 +438,11 @@ Void TestIntervalType::test_arithmetic() {
     ARIADNE_TESTING_EXPECT_SAME(log(UpperIntervalType(0, 1)), UpperIntervalType(-inf, 0));
 }
 
+Void TestIntervalType::test_elementary_operations() {
+    test_upper_interval_elementary_operations<FloatDP>(this->ctx(), dp);
+    test_upper_interval_elementary_operations<FloatMP>(this->ctx(), MultiplePrecision(128_bits));
+}
+
 Void TestIntervalType::test_implementation_coverage() {
     test_upper_interval_implementation<FloatDP>(this->ctx(), dp);
     test_upper_interval_implementation<FloatMP>(this->ctx(), MultiplePrecision(128_bits));
@@ -431,6 +522,7 @@ int main(int argc, char** argv) {
     ARIADNE_TESTING_ADD_TEST_TO(suite, TestIntervalType, test_geometric_predicates);
     ARIADNE_TESTING_ADD_TEST_TO(suite, TestIntervalType, test_arithmetic);
     ARIADNE_TESTING_ADD_TEST_TO(suite, TestIntervalType, test_implementation_coverage);
+    ARIADNE_TESTING_ADD_TEST_TO(suite, TestIntervalType, test_elementary_operations);
     ARIADNE_TESTING_ADD_TEST_TO(suite, TestIntervalType, regression_tests);
     return Ariadne::Testing::run_suite(suite, argc, argv);
 }

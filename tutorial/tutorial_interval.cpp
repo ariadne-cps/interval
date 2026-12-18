@@ -206,6 +206,16 @@ void tutorial_interval() {
     print("exp([0,1])", exp(positive));
     print("sin([0,1])", sin(positive));
     print("cos([0,1])", cos(positive));
+    print("atan([0,1])", atan(positive));
+    print("asin([0,1])", asin(positive));
+    print("acos([0,1])", acos(positive));
+    print("sigmoid([0,1])", sigmoid(positive));
+    print("softplus([0,1])", softplus(positive));
+    // The geometric sqrt returns the hull of both inverse branches of sqr.
+    print("geometric sqrt([4,9])", sqrt(FloatDPUpperInterval(4, 9)));
+    const MultiplePrecision mp(128_bits);
+    const FloatMPUpperInterval mp_interval(FloatMP(0, mp), FloatMP(1, mp));
+    print("MP asin([0,1])", asin(mp_interval));
 
     /*
      * ----------------------------------------------------------------------

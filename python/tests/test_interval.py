@@ -86,3 +86,68 @@ def test_interval_activations():
         assert type(result) is FloatDPUpperInterval
         assert result.lower_bound().raw() == activation(lower).raw()
         assert result.upper_bound().raw() == activation(upper).raw()
+
+def test_mp_interval_generics():
+    assert Interval[FloatMP] == FloatMPExactInterval
+    assert Interval[FloatMPUpperBound] == FloatMPUpperInterval
+    assert Interval[FloatMPLowerBound] == FloatMPLowerInterval
+    assert Interval[FloatMPApproximation] == FloatMPApproximateInterval
+    pr = MultiplePrecision(128)
+    exact_interval = FloatMPExactInterval(FloatMP(0, pr), FloatMP(1, pr))
+    upper_interval = FloatMPUpperInterval(exact_interval)
+    approximate = FloatMPApproximateInterval(exact_interval)
+    assert type(cast_exact(approximate)) is FloatMPExactInterval
+    assert type(cast_singleton(upper_interval)) is FloatMPBounds
+    assert upper_interval.upper_bound().raw().precision().bits() == 128
+
+
+def test_interval_elementary_operations():
+    for raw, bounds, lower, upper, interval_type, pr in (
+        (FloatDP, FloatDPBounds, FloatDPLowerBound, FloatDPUpperBound,
+         FloatDPUpperInterval, DoublePrecision()),
+        (FloatMP, FloatMPBounds, FloatMPLowerBound, FloatMPUpperBound,
+         FloatMPUpperInterval, MultiplePrecision(128)),
+    ):
+        def interval(l, u):
+            return interval_type(lower(exact(l), pr), upper(exact(u), pr))
+
+        def check(actual, l, u):
+            assert type(actual) is interval_type
+            assert actual.lower_bound().raw() == raw(exact(l), pr)
+            assert actual.upper_bound().raw() == raw(exact(u), pr)
+
+        x, y, crossing = interval(1, 2), interval(2, 4), interval(-1, 2)
+        check(nul(crossing), 0, 0)
+        check(pos(crossing), -1, 2)
+        check(neg(crossing), -2, 1)
+        check(hlf(crossing), -0.5, 1)
+        check(rec(x), 0.5, 1)
+        check(sqr(crossing), 0, 4)
+        check(abs(crossing), 0, 2)
+        check(sqrt(interval(4, 9)), -3, 3)
+        check(x + y, 3, 6)
+        check(x - y, -3, 0)
+        check(x * y, 2, 8)
+        check(x / y, 0.25, 1)
+        check(min(crossing, y), -1, 2)
+        check(max(crossing, y), 2, 4)
+        check(fma(x, y, interval(-1, 1)), 1, 9)
+        check(pow(crossing, 2), 0, 4)
+        check(pow(x, -2), 0.25, 1)
+        check(pow(interval(0, 0), 0), 1, 1)
+        check(sigmoid(interval(0, 0)), 0.5, 0.5)
+
+        trig = interval(-0.5, 0.5)
+        reference = bounds(raw(exact(-0.5), pr), raw(exact(0.5), pr))
+        for op in (exp, sin, cos, tan, asin, acos, atan, tanh, sigmoid, softplus):
+            actual, expected = op(trig), op(reference)
+            assert type(actual) is interval_type
+            assert actual.lower_bound().raw() == expected.lower().raw()
+            assert actual.upper_bound().raw() == expected.upper().raw()
+        actual, expected = log(x), log(bounds(1, 2, pr))
+        assert type(actual) is interval_type
+        assert actual.lower_bound().raw() == expected.lower().raw()
+        assert actual.upper_bound().raw() == expected.upper().raw()
+        for result in (sqrt(interval(-4, -1)), log(interval(-2, 0)),
+                       asin(interval(2, 3)), acos(interval(-3, -2))):
+            assert result.lower_bound().raw() > result.upper_bound().raw()

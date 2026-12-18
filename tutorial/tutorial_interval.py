@@ -126,6 +126,17 @@ def tutorial_interval():
     show("exp([0,1])", exp(positive))
     show("sin([0,1])", sin(positive))
     show("cos([0,1])", cos(positive))
+    show("atan([0,1])", atan(positive))
+    show("asin([0,1])", asin(positive))
+    show("acos([0,1])", acos(positive))
+    show("sigmoid([0,1])", sigmoid(positive))
+    show("softplus([0,1])", softplus(positive))
+    # The geometric sqrt returns the hull of both inverse branches of sqr.
+    show("geometric sqrt([4,9])", sqrt(FloatDPUpperInterval(
+        FloatDPLowerBound(4, dp), FloatDPUpperBound(9, dp))))
+    mp = MultiplePrecision(128)
+    mp_interval = FloatMPUpperInterval(FloatMPLowerBound(0, mp), FloatMPUpperBound(1, mp))
+    show("MP asin([0,1])", asin(mp_interval))
 
     # 8. Generic interval template
     section("Generic Interval[T]")

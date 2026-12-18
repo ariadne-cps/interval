@@ -72,6 +72,31 @@ struct PythonClassName<Interval<FloatDPApproximation>> {
     static std::string get() { return "FloatDPApproximateInterval"; }
 };
 
+/** @brief Compile-time Python class-name customization. */
+template<>
+struct PythonClassName<Interval<FloatMP>> {
+    /** @brief Return the requested element or stored value. */
+    static std::string get() { return "FloatMPExactInterval"; }
+};
+/** @brief Compile-time Python class-name customization. */
+template<>
+struct PythonClassName<Interval<FloatMPUpperBound>> {
+    /** @brief Return the requested element or stored value. */
+    static std::string get() { return "FloatMPUpperInterval"; }
+};
+/** @brief Compile-time Python class-name customization. */
+template<>
+struct PythonClassName<Interval<FloatMPLowerBound>> {
+    /** @brief Return the requested element or stored value. */
+    static std::string get() { return "FloatMPLowerInterval"; }
+};
+/** @brief Compile-time Python class-name customization. */
+template<>
+struct PythonClassName<Interval<FloatMPApproximation>> {
+    /** @brief Return the requested element or stored value. */
+    static std::string get() { return "FloatMPApproximateInterval"; }
+};
+
 /** @brief Write the value to the output stream. */
 template<class UB>
 OutputStream& operator<<(OutputStream& os, const PythonLiteral<Interval<UB>>& repr) {

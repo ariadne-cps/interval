@@ -86,17 +86,19 @@ IVL interval_from_tuple(pybind11::tuple tup) {
     return interval_from_pair<IVL>(tup[0], tup[1]);
 }
 
+// Only upper intervals have the full implemented C++ elementary arithmetic.
 template<class IVL>
-Void export_interval_arithmetic(pybind11::module &, pybind11::class_<IVL> &) {
-}
-
-template<>
-Void export_interval_arithmetic(
-    pybind11::module &module,
-    pybind11::class_<UpperIntervalType> &interval_class) {
-    define_arithmetic(module, interval_class);
-    define_transcendental(module, interval_class);
-    define_mixed_arithmetic(module, interval_class, Tag<ValidatedNumber>());
+Void export_interval_arithmetic(pybind11::module &module, pybind11::class_<IVL> &interval_class) {
+    if constexpr (Same<IVL, FloatDPUpperInterval> || Same<IVL, FloatMPUpperInterval>) {
+        define_arithmetic(module, interval_class);
+        define_transcendental(module, interval_class);
+        define_mixed_arithmetic(module, interval_class, Tag<ValidatedNumber>());
+        module.def("abs", &_abs_<IVL>);
+        module.def("min", &_min_<IVL, IVL>);
+        module.def("max", &_max_<IVL, IVL>);
+        module.def("fma", &_fma_<IVL, IVL, IVL>);
+        interval_class.def("__abs__", &_abs_<IVL>);
+    }
 }
 
 template<class IVL>
@@ -258,7 +260,13 @@ Void export_intervals(pybind11::module &module) {
     export_interval<FloatDPLowerInterval>(module);
     export_interval<FloatDPUpperInterval>(module);
     export_interval<FloatDPApproximateInterval>(module);
+    export_interval<FloatMPExactInterval>(module);
+    export_interval<FloatMPLowerInterval>(module);
+    export_interval<FloatMPUpperInterval>(module);
+    export_interval<FloatMPApproximateInterval>(module);
 
+    pybind11::implicitly_convertible<FloatMPExactInterval, FloatMPUpperInterval>();
+    pybind11::implicitly_convertible<FloatMPExactInterval, FloatMPLowerInterval>();
     pybind11::implicitly_convertible<FloatDPExactInterval, FloatDPUpperInterval>();
     pybind11::implicitly_convertible<FloatDPExactInterval, FloatDPLowerInterval>();
 
@@ -268,6 +276,8 @@ Void export_intervals(pybind11::module &module) {
                (FloatMPBounds (*)(const Interval<FloatMPUpperBound> &))&cast_singleton);
     module.def("cast_exact",
                (IntervalDomainType (*)(const IntervalApproximateRangeType &))&cast_exact_interval);
+    module.def("cast_exact",
+               (FloatMPExactInterval (*)(const FloatMPApproximateInterval &))&cast_exact_interval);
 
     template_<Interval> interval_template(module);
     interval_template.instantiate<Dyadic>();
@@ -278,6 +288,10 @@ Void export_intervals(pybind11::module &module) {
     interval_template.instantiate<FloatDPUpperBound>();
     interval_template.instantiate<FloatDPLowerBound>();
     interval_template.instantiate<FloatDPApproximation>();
+    interval_template.instantiate<FloatMP>();
+    interval_template.instantiate<FloatMPUpperBound>();
+    interval_template.instantiate<FloatMPLowerBound>();
+    interval_template.instantiate<FloatMPApproximation>();
 }
 
 Void interval_submodule(pybind11::module &module) {

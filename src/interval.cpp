@@ -333,7 +333,7 @@ String class_name<FloatMPUpperInterval>() { return "FloatMPUpperInterval"; }
 template<>
 String class_name<Interval<FloatDP>>() { return "FloatDPInterval"; }
 template<>
-String class_name<Interval<FloatMP>>() { return "FloatDPInterval"; }
+String class_name<Interval<FloatMP>>() { return "FloatMPInterval"; }
 template<>
 String class_name<Interval<Real>>() { return "RealInterval"; }
 
