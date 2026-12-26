@@ -468,6 +468,12 @@ auto DeclareIntervalArithmeticOperations<UpperBound<F>>::precision() const -> Pr
     return min(ivl.lower_bound().precision(), ivl.upper_bound().precision());
 }
 
+template<class F>
+auto DeclareIntervalArithmeticOperations<Approximation<F>>::precision() const -> PR {
+    const Interval<Approximation<F>>& ivl = static_cast<const Interval<Approximation<F>>&>(*this);
+    return min(ivl.lower_bound().precision(), ivl.upper_bound().precision());
+}
+
 template<class UB>
 inline decltype(auto) characteristics(const Interval<UB>& x);
 

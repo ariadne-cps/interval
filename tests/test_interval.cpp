@@ -137,6 +137,13 @@ Void test_upper_interval_implementation(Ariadne::Testing::Context& context, type
 
     A ax{Approximation<F>(one), Approximation<F>(two_value)};
     A ay{Approximation<F>(three), Approximation<F>(four)};
+    ARIADNE_TESTING_PROVE_CTX(context, ax.precision() == pr);
+    if constexpr (Same<F, FloatMP>) {
+        const Approximation<F> low(F(1, MultiplePrecision(64u)));
+        const Approximation<F> high(F(2, MultiplePrecision(128u)));
+        const A mixed(low, high);
+        ARIADNE_TESTING_PROVE_CTX(context, mixed.precision() == MultiplePrecision(64u));
+    }
     ARIADNE_TESTING_EXPECT_NO_THROW_CTX(context, add(ax, ay));
     ARIADNE_TESTING_EXPECT_NO_THROW_CTX(context, sub(ax, ay));
     ARIADNE_TESTING_EXPECT_NO_THROW_CTX(context, mul(ax, ay));
