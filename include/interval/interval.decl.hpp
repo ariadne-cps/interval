@@ -84,23 +84,23 @@ using FloatApproximateInterval = ApproximateInterval<Float<PR>>; //!< Approximat
 //!@{
 //! \relates Interval
 //! \name Type synonyms
-using DyadicInterval = Interval<Dyadic>; //!< Interval with dyadic endpoints.
-using DecimalInterval = Interval<Decimal>; //!< Interval with decimal endpoints.
+using DyadicInterval = Interval<Dyadic>;     //!< Interval with dyadic endpoints.
+using DecimalInterval = Interval<Decimal>;   //!< Interval with decimal endpoints.
 using RationalInterval = Interval<Rational>; //!< Interval with rational endpoints.
-using RealInterval = Interval<Real>; //!< Interval with effective-real endpoints.
+using RealInterval = Interval<Real>;         //!< Interval with effective-real endpoints.
 
-using FloatDPExactInterval = FloatExactInterval<DoublePrecision>; //!< Double-precision exact interval type.
-using FloatDPBallInterval = FloatBallInterval<DoublePrecision>; //!< Double-precision ball interval type.
-using FloatDPBoundsInterval = FloatBoundsInterval<DoublePrecision>; //!< Double-precision bounds interval type.
-using FloatDPUpperInterval = FloatUpperInterval<DoublePrecision>; //!< Double-precision upper interval type.
-using FloatDPLowerInterval = FloatLowerInterval<DoublePrecision>; //!< Double-precision lower interval type.
+using FloatDPExactInterval = FloatExactInterval<DoublePrecision>;             //!< Double-precision exact interval type.
+using FloatDPBallInterval = FloatBallInterval<DoublePrecision>;               //!< Double-precision ball interval type.
+using FloatDPBoundsInterval = FloatBoundsInterval<DoublePrecision>;           //!< Double-precision bounds interval type.
+using FloatDPUpperInterval = FloatUpperInterval<DoublePrecision>;             //!< Double-precision upper interval type.
+using FloatDPLowerInterval = FloatLowerInterval<DoublePrecision>;             //!< Double-precision lower interval type.
 using FloatDPApproximateInterval = FloatApproximateInterval<DoublePrecision>; //!< Double-precision approximate interval type.
 
-using FloatMPExactInterval = FloatExactInterval<MultiplePrecision>; //!< Multiple-precision exact interval type.
-using FloatMPBallInterval = FloatBallInterval<MultiplePrecision>; //!< Multiple-precision ball interval type.
-using FloatMPBoundsInterval = FloatBoundsInterval<MultiplePrecision>; //!< Multiple-precision bounds interval type.
-using FloatMPUpperInterval = FloatUpperInterval<MultiplePrecision>; //!< Multiple-precision upper interval type.
-using FloatMPLowerInterval = FloatLowerInterval<MultiplePrecision>; //!< Multiple-precision lower interval type.
+using FloatMPExactInterval = FloatExactInterval<MultiplePrecision>;             //!< Multiple-precision exact interval type.
+using FloatMPBallInterval = FloatBallInterval<MultiplePrecision>;               //!< Multiple-precision ball interval type.
+using FloatMPBoundsInterval = FloatBoundsInterval<MultiplePrecision>;           //!< Multiple-precision bounds interval type.
+using FloatMPUpperInterval = FloatUpperInterval<MultiplePrecision>;             //!< Multiple-precision upper interval type.
+using FloatMPLowerInterval = FloatLowerInterval<MultiplePrecision>;             //!< Multiple-precision lower interval type.
 using FloatMPApproximateInterval = FloatApproximateInterval<MultiplePrecision>; //!< Multiple-precision approximate interval type.
 //!@}
 
