@@ -122,19 +122,31 @@ inline decltype(auto) characteristics(const Interval<UB>& x) {
     }
 }
 
-/** @brief Return the hyperbolic tangent. */
+/** @brief Enclose the monotone tanh image by evaluating both endpoints.
+ *  @details Monotone interval extensions use the lower and upper endpoint
+ *  evaluations \cite MooreKearfottCloud2009. Numeric provides the
+ *  corresponding certified scalar endpoint operations.
+ */
 template<class F>
 inline Interval<UpperBound<F>> tanh(const Interval<UpperBound<F>>& ivl) {
     return Interval<UpperBound<F>>(tanh(ivl.lower_bound()), tanh(ivl.upper_bound()));
 }
 
-/** @brief Return the logistic sigmoid using directed endpoint bounds. */
+/** @brief Enclose the monotone sigmoid image by evaluating both endpoints.
+ *  @details Monotone interval extensions use the lower and upper endpoint
+ *  evaluations \cite MooreKearfottCloud2009. Numeric provides the
+ *  corresponding certified scalar endpoint operations.
+ */
 template<class F>
 inline Interval<UpperBound<F>> sigmoid(const Interval<UpperBound<F>>& ivl) {
     return Interval<UpperBound<F>>(sigmoid(ivl.lower_bound()), sigmoid(ivl.upper_bound()));
 }
 
-/** @brief Return the softplus using directed endpoint bounds. */
+/** @brief Enclose the monotone softplus image by evaluating both endpoints.
+ *  @details Monotone interval extensions use the lower and upper endpoint
+ *  evaluations \cite MooreKearfottCloud2009. Numeric provides the
+ *  corresponding certified scalar endpoint operations.
+ */
 template<class F>
 inline Interval<UpperBound<F>> softplus(const Interval<UpperBound<F>>& ivl) {
     return Interval<UpperBound<F>>(softplus(ivl.lower_bound()), softplus(ivl.upper_bound()));
@@ -173,7 +185,7 @@ inline auto is_bounded(const Interval<U>& ivl) -> decltype(ivl.upper_bound() < i
 template<>
 inline auto is_bounded(const Interval<Real>& ivl) -> decltype(ivl.upper_bound() < ivl.lower_bound()) { return -ivl.lower_bound() < infinity && ivl.upper_bound() < infinity; }
 
-/** @brief Return the selected component. */
+/** @brief Test point membership using both endpoint comparisons. */
 template<class U, class X>
 inline auto element(const X& x1, const Interval<U>& ivl2) -> decltype(ivl2.lower_bound() <= x1 && ivl2.upper_bound() >= x1) {
     return ivl2.lower_bound() <= x1 && ivl2.upper_bound() >= x1;
@@ -185,7 +197,11 @@ inline auto contains(const Interval<U>& ivl1, const X& x2) -> decltype(ivl1.lowe
     return ivl1.lower_bound() <= x2 && ivl1.upper_bound() >= x2;
 }
 
-/** @brief Test equality with the supplied iterator or value. */
+/** @brief Compare interval endpoints for equality.
+ *  @warning The current lower-endpoint comparison is non-strict rather
+ *  than equality. Consequently this predicate is not symmetric for all
+ *  exact intervals; operator== compares both endpoints for equality.
+ */
 template<class U>
 inline auto equal(const Interval<U>& ivl1, const Interval<U>& ivl2) -> decltype(ivl1.upper_bound() == ivl2.upper_bound()) {
     return ivl1.lower_bound() <= ivl2.lower_bound() && ivl1.upper_bound() == ivl2.upper_bound();

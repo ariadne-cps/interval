@@ -126,7 +126,7 @@ class UnitInterval;
 class EmptyInterval;
 class EntireInterval;
 
-//! \related FloatDPUpperInterval \related FloatBounds \brief Allows the over-approximating interval \a ivl to be treated an over-approximation to a single point.
+//! \related Interval \brief Allows the over-approximating interval \a ivl to be treated an over-approximation to a single point.
 template<class F>
 Bounds<F> cast_singleton(const Interval<UpperBound<F>>&);
 /** @brief Construct interval from the supplied arguments. */
@@ -308,6 +308,11 @@ concept ConstructibleGivenDefaultPrecision = requires(const T& t, const U& u) { 
  *  inner information. The endpoint types determine the strength of the
  *  predicates. Unlike a numerical Bounds object, an Interval represents
  *  a geometric set, including the geometric inverse-square convention.
+ *
+ *  EmptyInterval constructs the canonical inverted endpoints (+inf,-inf).
+ *  The two-endpoint constructor stores its arguments without normalizing
+ *  their order. The endpoint predicates and hull formulas are not a
+ *  general normalization of arbitrary inverted representations.
  */
 template<class U>
 class Interval
@@ -444,7 +449,9 @@ class Interval
     CentreType centre() const;
     //! \brief The midpoint of the interval. Need not be the exact midpoint. \sa radius()
     MidpointType midpoint() const;
-    //! \brief The radius of the interval. In validated computation, must be an upper bound for the both \c u-m and \c m-l, where \c m is the midpoint. \sa midpoint()
+    //! \brief Return the maximum of the two distances from the computed midpoint.
+    //! With validated upper-bound endpoints this bounds both endpoint distances;
+    //! the midpoint need not be the exact centre. \sa midpoint()
     RadiusType radius() const;
     //! \brief The width of the interval.
     WidthType width() const;
@@ -465,7 +472,7 @@ class Interval
 
   public:
 #ifdef DOXYGEN
-    //!@{ \name Interval arithmeric
+    //!@{ \name Interval arithmetic
     //!   \brief Only defined for intervals \c U=UpperBound<F> or \c U=Approximation<F> .
     friend Interval<U> operator*(Interval<U> ivl);                         //!< Unary operators \a +,-
     friend Interval<U> operator*(Interval<U> ivl1, Interval<U> ivl2);      //!< Binary arithmetic operators \a +,-,*,/
@@ -537,29 +544,40 @@ inline auto element(const X& x1, const Interval<U>& ivl2) -> decltype(ivl2.lower
 //! \related Interval \brief Test if the interval \a ivl1 contains \a x2.
 template<class U, class X>
 inline auto contains(const Interval<U>& ivl1, const X& x2) -> decltype(ivl1.lower_bound() <= x2 && ivl1.upper_bound() >= x2);
-//! \related Interval \brief Test if the interval \a ivl1 is equal to \a ivl2.
+//! \related Interval \brief Test interval equality.
+//! \warning The current implementation compares lower endpoints with <=
+//! rather than ==, so this predicate can be asymmetric. Use operator==
+//! for endpoint equality when supported by the endpoint types.
 template<class U>
 inline auto equal(const Interval<U>& ivl1, const Interval<U>& ivl2) -> decltype(ivl1.upper_bound() == ivl2.upper_bound());
-//! \related Interval \brief Test if the interval \a ivl1 is a subset of \a ivl2.
+//! \related Interval \brief Test containment using non-strict endpoint comparisons.
+//! For arbitrary inverted endpoints this need not give set-theoretic
+//! inclusion of the represented empty set.
 template<class U1, class U2>
 inline auto subset(const Interval<U1>& ivl1, const Interval<U2>& ivl2) -> decltype(ivl1.upper_bound() <= ivl2.upper_bound());
-//! \related Interval \brief Test if the interval \a ivl1 is a superset of \a ivl2.
+//! \related Interval \brief Test reverse containment using non-strict endpoint comparisons.
+//! The same caveat for inverted endpoints as for subset() applies.
 template<class U1, class U2>
 inline auto superset(const Interval<U1>& ivl1, const Interval<U2>& ivl2) -> decltype(ivl1.upper_bound() >= ivl2.upper_bound());
-//! \related Interval \brief Test if the interval \a ivl1 is disjoint from \a ivl2. Returns \c false even if the two intervals only have an endpoint in common.
+//! \related Interval \brief Test separation using strict endpoint inequalities.
+//! For nonempty intervals, touching endpoints do not imply disjointness.
+//! Arbitrary inverted endpoints are not normalized before comparison.
 template<class U1, class U2>
 inline auto disjoint(const Interval<U1>& ivl1, const Interval<U2>& ivl2) -> decltype(ivl1.upper_bound() < ivl2.lower_bound());
-//! \related Interval \brief Test if the interval \a ivl1 intersects \a ivl2. Returns \c true even if the two intervals only have an endpoint in common.
+//! \related Interval \brief Test intersection using non-strict endpoint inequalities.
+//! For nonempty intervals a shared endpoint counts as intersection.
+//! Arbitrary inverted endpoints are not normalized before comparison.
 template<class U1, class U2>
 inline auto intersect(const Interval<U1>& ivl1, const Interval<U2>& ivl2) -> decltype(ivl1.upper_bound() >= ivl2.lower_bound());
 
-//! \related Interval \brief Test if the closed interval \a ivl1 is disjoint from the closed interval \a ivl2.
-//! Returns \c false if the two intervals only have an endpoint in common.
+//! \related Interval \brief Test strict endpoint separation, as in disjoint().
+//! Touching nonempty intervals are not separated.
 template<class U1, class U2>
 inline auto separated(const Interval<U1>& ivl1, const Interval<U2>& ivl2) -> decltype(ivl1.upper_bound() < ivl2.lower_bound());
-//! \related Interval \brief Test if the interval \a ivl1 overlaps \a ivl2.
-//! Returns \c false if the two intervals only have an endpoint in common.
-//! Returns \c true if one of the intervals is a singleton in the interior of the other.
+//! \related Interval \brief Test overlap using strict cross-endpoint inequalities.
+//! For nonempty intervals, touching endpoints do not count as overlap,
+//! but a singleton strictly inside the other interval does.
+//! Arbitrary inverted endpoints are not normalized before comparison.
 template<class U1, class U2>
 inline auto overlap(const Interval<U1>& ivl1, const Interval<U2>& ivl2) -> decltype(ivl1.upper_bound() > ivl2.lower_bound());
 //! \related Interval \brief Test if the (closed) interval \a ivl1 is a subset of the interior of \a ivl2.
@@ -573,7 +591,9 @@ inline auto covers(const Interval<U1>& ivl1, const Interval<U2>& ivl2) -> declty
 template<class U1, class U2>
 inline auto intersection(const Interval<U1>& ivl1, const Interval<U2>& ivl2) -> Interval<decltype(min(declval<U1>(), declval<U2>()))>;
 
-//! \related Interval \brief The hull of two intervals, equal to the smallest interval containing both as subsets.
+//! \related Interval \brief Return the minimum-lower, maximum-upper endpoint hull.
+//! This is the classical hull for nonempty intervals and works with the
+//! canonical empty representation; arbitrary inverted operands are not normalized.
 template<class U1, class U2>
 inline auto hull(const Interval<U1>& ivl1, const Interval<U2>& ivl2) -> Interval<decltype(max(declval<U1>(), declval<U2>()))>;
 
@@ -599,7 +619,9 @@ inline auto operator==(const Interval<U>& ivl1, const Interval<U>& ivl2) -> decl
 template<class U>
 inline auto operator!=(const Interval<U>& ivl1, const Interval<U>& ivl2) -> decltype(ivl1.upper_bound() != ivl2.upper_bound());
 
-//! \related FloatDPApproximationInterval \related FloatDPExactInterval \brief Allows the over-approximating interval \a ivl to be treated as exact.
+//! \related Interval \brief Regard the stored raw floating-point endpoints as exact.
+//! This does not certify the underlying set's original endpoints or upgrade
+//! approximate evidence to validated evidence.
 Interval<FloatDP> cast_exact(const Interval<FloatDPApproximation>& ivl);
 Interval<FloatMP> cast_exact(const Interval<FloatMPApproximation>& ivl);
 Interval<FloatDP> cast_exact(const Interval<FloatDPUpperBound>& ivl);
@@ -607,18 +629,18 @@ Interval<FloatMP> cast_exact(const Interval<FloatMPUpperBound>& ivl);
 Interval<FloatDP> cast_exact_interval(const Interval<FloatDPApproximation>& ivl);
 Interval<FloatMP> cast_exact_interval(const Interval<FloatMPApproximation>& ivl);
 
-//! \related FloatDPUpperInterval \brief Computes a common refinement of \a ivl1 and \a ivl2 ivl.e. the intersection.
+//! \related Interval \brief Computes a common refinement of \a ivl1 and \a ivl2 i.e. the intersection.
 template<class F>
 Interval<UpperBound<F>> refinement(const Interval<UpperBound<F>>& ivl1, const Interval<UpperBound<SelfType<F>>>& ivl2);
-//! \related FloatDPUpperInterval \brief Tests if \a ivl1 provides a better over-approximation to the exact interval than \a ivl2.
-//! ivl.e. \a ivl1 is a subset of \a ivl2.
+//! \related Interval \brief Tests if \a ivl1 provides a better over-approximation to the exact interval than \a ivl2.
+//! i.e. \a ivl1 is a subset of \a ivl2.
 template<class F>
 bool refines(const Interval<UpperBound<F>>& ivl1, const Interval<UpperBound<SelfType<F>>>& ivl2);
-//! \related FloatDPUpperInterval \brief Tests if two intervals have the same representation.
+//! \related Interval \brief Tests if two intervals have the same representation.
 template<class F>
 bool same(const Interval<UpperBound<F>>& ivl1, const Interval<UpperBound<SelfType<F>>>& ivl2);
 
-//! \related FloatDPUpperInterval \related FloatBounds \brief Allows the over-approximating interval \a ivl to be treated an over-approximation to a single point.
+//! \related Interval \brief Allows the over-approximating interval \a ivl to be treated an over-approximation to a single point.
 FloatDPBounds cast_singleton(const Interval<FloatDPUpperBound>& ivl);
 /** @brief Construct interval from the supplied arguments. */
 FloatDPUpperInterval make_interval(const FloatDPBounds& x);
@@ -633,7 +655,10 @@ FloatBounds<PR> cast_singleton(const Interval<UB>& ivl, PR pr) {
     return FloatBounds<PR>(ivl.lower_bound(), ivl.upper_bound(), pr);
 }
 
-//! \related FloatDPUpperInterval \brief An interval containing the given interval in its interior.
+//! \related Interval \brief Enlarge endpoints using a positive error bound.
+//! The no-amount overload uses the scalar type's minimum positive value
+//! at the endpoint precision. Strict interior containment is not
+//! guaranteed for every magnitude or nonfinite endpoint.
 template<class F>
 Interval<UpperBound<F>> widen(const Interval<F>& ivl);
 template<class F>
@@ -646,7 +671,10 @@ Interval<UpperBound<F>> widen(const Interval<UpperBound<F>>& ivl, ValidatedUpper
 /** @brief Enlarge the function domain by the supplied amount. */
 template<class F>
 Interval<F> widen_domain(const Interval<UpperBound<F>>& ivl);
-//! \related LowerInterval<F> \brief An interval contained in the interior of the given interval.
+//! \related Interval \brief Contract endpoints using a positive error bound.
+//! The no-amount overload uses the scalar type's minimum positive value.
+//! A contracted interval can be empty, and strict interior containment
+//! is not guaranteed for every magnitude or nonfinite endpoint.
 template<class F>
 Interval<LowerBound<F>> narrow(const Interval<F>& ivl);
 template<class F>
@@ -662,11 +690,17 @@ Interval<FloatDP> widen_domain(const Interval<FloatDPUpperBound>& ivl);
 /** @brief Return an approximate representation of the domain. */
 Interval<FloatDP> approximate_domain(const Interval<FloatDPUpperBound>& ivl);
 
-/** @brief Convert the time interval to the required bound representation. */
+/** @brief Convert both time endpoints through FloatDP lower bounds.
+ *  @details Both endpoints are rounded downward; this is not in general
+ *  an outward enclosure of the original dyadic interval.
+ */
 inline Interval<FloatDP> to_time_bounds(const Dyadic& tl, const Dyadic& tu) {
     return Interval<FloatDP>(FloatDPLowerBound(tl, DoublePrecision()).raw(), FloatDPLowerBound(tu, DoublePrecision()).raw());
 }
-/** @brief Convert the time interval to the required bound representation. */
+/** @brief Convert both time endpoints through FloatDP lower bounds.
+ *  @details Both endpoints are rounded downward; this is not in general
+ *  an outward enclosure of the original dyadic interval.
+ */
 inline Interval<FloatDP> to_time_bounds(const Interval<Dyadic>& ivl) {
     return to_time_bounds(ivl.lower_bound(), ivl.upper_bound());
 }

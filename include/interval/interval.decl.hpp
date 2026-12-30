@@ -55,53 +55,53 @@ concept AnInterval = IsInterval<IVL>::value;
 //! \relates Interval
 //! \name Type shorthands
 template<class F>
-using ExactInterval = Interval<F>; //!< <p/>
+using ExactInterval = Interval<F>; //!< Interval with exact floating-point endpoints when F is an exact float.
 template<class F>
-using BallInterval = Interval<Ball<F>>; //!< <p/>
+using BallInterval = Interval<Ball<F>>; //!< Interval with ball-valued endpoints.
 template<class F>
-using BoundsInterval = Interval<Bounds<F>>; //!< <p/>
+using BoundsInterval = Interval<Bounds<F>>; //!< Interval with bounded numerical endpoints.
 template<class F>
-using UpperInterval = Interval<UpperBound<F>>; //!< <p/>
+using UpperInterval = Interval<UpperBound<F>>; //!< Interval with outward-bound endpoints.
 template<class F>
-using LowerInterval = Interval<LowerBound<F>>; //!< <p/>
+using LowerInterval = Interval<LowerBound<F>>; //!< Interval with inward-bound endpoints.
 template<class F>
-using ApproximateInterval = Interval<Approximation<F>>; //!< <p/>
+using ApproximateInterval = Interval<Approximation<F>>; //!< Interval with approximate endpoints.
 
 template<class PR>
-using FloatExactInterval = Interval<Float<PR>>; //!< <p/>
+using FloatExactInterval = Interval<Float<PR>>; //!< Exact floating-point interval at precision type PR.
 template<class PR>
-using FloatBallInterval = Interval<FloatBall<PR>>; //!< <p/>
+using FloatBallInterval = Interval<FloatBall<PR>>; //!< Ball-endpoint interval at precision type PR.
 template<class PR>
-using FloatBoundsInterval = Interval<FloatBounds<PR>>; //!< <p/>
+using FloatBoundsInterval = Interval<FloatBounds<PR>>; //!< Bounds-endpoint interval at precision type PR.
 template<class PR>
-using FloatUpperInterval = Interval<FloatUpperBound<PR>>; //!< <p/>
+using FloatUpperInterval = Interval<FloatUpperBound<PR>>; //!< Upper interval at precision type PR.
 template<class PR>
-using FloatLowerInterval = Interval<FloatLowerBound<PR>>; //!< <p/>
+using FloatLowerInterval = Interval<FloatLowerBound<PR>>; //!< Lower interval at precision type PR.
 template<class PR>
-using FloatApproximateInterval = ApproximateInterval<Float<PR>>; //!< <p/>
+using FloatApproximateInterval = ApproximateInterval<Float<PR>>; //!< Approximate interval at precision type PR.
 //!@}
 
 //!@{
 //! \relates Interval
 //! \name Type synonyms
-using DyadicInterval = Interval<Dyadic>;     //!< <p/>
-using DecimalInterval = Interval<Decimal>;   //!< <p/>
-using RationalInterval = Interval<Rational>; //!< <p/>
-using RealInterval = Interval<Real>;         //!< <p/>
+using DyadicInterval = Interval<Dyadic>; //!< Interval with dyadic endpoints.
+using DecimalInterval = Interval<Decimal>; //!< Interval with decimal endpoints.
+using RationalInterval = Interval<Rational>; //!< Interval with rational endpoints.
+using RealInterval = Interval<Real>; //!< Interval with effective-real endpoints.
 
-using FloatDPExactInterval = FloatExactInterval<DoublePrecision>;             //!< <p/>
-using FloatDPBallInterval = FloatBallInterval<DoublePrecision>;               //!< <p/>
-using FloatDPBoundsInterval = FloatBoundsInterval<DoublePrecision>;           //!< <p/>
-using FloatDPUpperInterval = FloatUpperInterval<DoublePrecision>;             //!< <p/>
-using FloatDPLowerInterval = FloatLowerInterval<DoublePrecision>;             //!< <p/>
-using FloatDPApproximateInterval = FloatApproximateInterval<DoublePrecision>; //!< <p/>
+using FloatDPExactInterval = FloatExactInterval<DoublePrecision>; //!< Double-precision exact interval type.
+using FloatDPBallInterval = FloatBallInterval<DoublePrecision>; //!< Double-precision ball interval type.
+using FloatDPBoundsInterval = FloatBoundsInterval<DoublePrecision>; //!< Double-precision bounds interval type.
+using FloatDPUpperInterval = FloatUpperInterval<DoublePrecision>; //!< Double-precision upper interval type.
+using FloatDPLowerInterval = FloatLowerInterval<DoublePrecision>; //!< Double-precision lower interval type.
+using FloatDPApproximateInterval = FloatApproximateInterval<DoublePrecision>; //!< Double-precision approximate interval type.
 
-using FloatMPExactInterval = FloatExactInterval<MultiplePrecision>;             //!< <p/>
-using FloatMPBallInterval = FloatBallInterval<MultiplePrecision>;               //!< <p/>
-using FloatMPBoundsInterval = FloatBoundsInterval<MultiplePrecision>;           //!< <p/>
-using FloatMPUpperInterval = FloatUpperInterval<MultiplePrecision>;             //!< <p/>
-using FloatMPLowerInterval = FloatLowerInterval<MultiplePrecision>;             //!< <p/>
-using FloatMPApproximateInterval = FloatApproximateInterval<MultiplePrecision>; //!< <p/>
+using FloatMPExactInterval = FloatExactInterval<MultiplePrecision>; //!< Multiple-precision exact interval type.
+using FloatMPBallInterval = FloatBallInterval<MultiplePrecision>; //!< Multiple-precision ball interval type.
+using FloatMPBoundsInterval = FloatBoundsInterval<MultiplePrecision>; //!< Multiple-precision bounds interval type.
+using FloatMPUpperInterval = FloatUpperInterval<MultiplePrecision>; //!< Multiple-precision upper interval type.
+using FloatMPLowerInterval = FloatLowerInterval<MultiplePrecision>; //!< Multiple-precision lower interval type.
+using FloatMPApproximateInterval = FloatApproximateInterval<MultiplePrecision>; //!< Multiple-precision approximate interval type.
 //!@}
 
 //!@{
