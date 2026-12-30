@@ -357,33 +357,27 @@ inline Bool same(const Interval<UpperBound<F>>& ivl1, const Interval<UpperBound<
     return ivl1.lower_bound().raw() == ivl2.lower_bound().raw() && ivl1.upper_bound().raw() == ivl2.upper_bound().raw();
 }
 
-/** @brief Enlarge the enclosure by the supplied amount. */
 template<class F>
 inline Interval<UpperBound<F>> widen(const Interval<UpperBound<F>>& ivl, UpperBound<F> e) {
     return Interval<UpperBound<F>>(ivl.lower_bound() - e, ivl.upper_bound() + e);
 }
-/** @brief Enlarge the enclosure by the supplied amount. */
 template<class F>
 inline Interval<UpperBound<F>> widen(const Interval<UpperBound<F>>& ivl) {
     return widen(ivl, UpperBound<F>(F::min(ivl.upper_bound().precision())));
 }
-/** @brief Enlarge the enclosure by the supplied amount. */
 template<class F>
 inline Interval<UpperBound<F>> widen(const Interval<F>& ivl) {
     return widen(Interval<UpperBound<F>>(ivl), UpperBound<F>(F::min(ivl.upper_bound().precision())));
 }
 
-/** @brief Contract the enclosure using the supplied information. */
 template<class F>
 inline Interval<LowerBound<F>> narrow(const Interval<LowerBound<F>>& ivl, UpperBound<F> e) {
     return Interval<LowerBound<F>>(ivl.lower_bound() + e, ivl.upper_bound() - e);
 }
-/** @brief Contract the enclosure using the supplied information. */
 template<class F>
 inline Interval<LowerBound<F>> narrow(const Interval<LowerBound<F>>& ivl) {
     return narrow(ivl, UpperBound<F>(F::min(ivl.upper_bound().precision())));
 }
-/** @brief Contract the enclosure using the supplied information. */
 template<class F>
 inline Interval<LowerBound<F>> narrow(const Interval<F>& ivl) {
     return narrow(Interval<LowerBound<F>>(ivl), UpperBound<F>(F::min(ivl.upper_bound().precision())));

@@ -655,14 +655,15 @@ FloatBounds<PR> cast_singleton(const Interval<UB>& ivl, PR pr) {
     return FloatBounds<PR>(ivl.lower_bound(), ivl.upper_bound(), pr);
 }
 
-//! \related Interval \brief Enlarge endpoints using a positive error bound.
-//! The no-amount overload uses the scalar type's minimum positive value
-//! at the endpoint precision. Strict interior containment is not
-//! guaranteed for every magnitude or nonfinite endpoint.
+//! \brief Enlarge the exact interval using the scalar type's minimum positive value at the endpoint precision.
+//! Strict interior containment is not guaranteed for every magnitude or nonfinite endpoint.
 template<class F>
 Interval<UpperBound<F>> widen(const Interval<F>& ivl);
+//! \brief Enlarge the upper enclosure using the scalar type's minimum positive value at the endpoint precision.
+//! Strict interior containment is not guaranteed for every magnitude or nonfinite endpoint.
 template<class F>
 Interval<UpperBound<F>> widen(const Interval<UpperBound<F>>& ivl);
+//! \brief Subtract the supplied nonnegative error bound from the lower endpoint and add it to the upper endpoint.
 template<class F>
 Interval<UpperBound<F>> widen(const Interval<UpperBound<F>>& ivl, UpperBound<F> e);
 /** @brief Enlarge the enclosure by the supplied amount. */
@@ -671,14 +672,16 @@ Interval<UpperBound<F>> widen(const Interval<UpperBound<F>>& ivl, ValidatedUpper
 /** @brief Enlarge the function domain by the supplied amount. */
 template<class F>
 Interval<F> widen_domain(const Interval<UpperBound<F>>& ivl);
-//! \related Interval \brief Contract endpoints using a positive error bound.
-//! The no-amount overload uses the scalar type's minimum positive value.
-//! A contracted interval can be empty, and strict interior containment
-//! is not guaranteed for every magnitude or nonfinite endpoint.
+//! \brief Contract the exact interval using the scalar type's minimum positive value at the endpoint precision.
+//! The result can be empty; strict interior containment is not guaranteed.
 template<class F>
 Interval<LowerBound<F>> narrow(const Interval<F>& ivl);
+//! \brief Contract the lower enclosure using the scalar type's minimum positive value at the endpoint precision.
+//! The result can be empty; strict interior containment is not guaranteed.
 template<class F>
 Interval<LowerBound<F>> narrow(const Interval<LowerBound<F>>& ivl);
+//! \brief Add the supplied nonnegative error bound to the lower endpoint and subtract it from the upper endpoint.
+//! The result can be empty.
 template<class F>
 Interval<LowerBound<F>> narrow(const Interval<LowerBound<F>>& ivl, UpperBound<F> e);
 /** @brief Contract the enclosure using the supplied information. */
