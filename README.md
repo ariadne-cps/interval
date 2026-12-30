@@ -13,64 +13,46 @@ Although independently maintained and usable, this repository is also part of th
 
 ## Features
 
-- Generic interval representation over exact, approximate and validated endpoint types.
-- Exact intervals over dyadic, decimal, rational and real values.
-- Double-precision exact, lower, upper and approximate interval types.
-- Interval predicates including containment, disjointness, subset and refinement relations.
-- Hull, intersection, splitting, widening and interval conversion operations.
-- Arithmetic and elementary functions over supported validated interval types.
-- Python bindings exposing the interval types and operations through `pyariadne`.
+- Generic geometric intervals over exact, approximate and validated endpoint types.
+- Dyadic, decimal, rational and real interval types.
+- Exact, lower, upper and approximate floating-point interval types in both double and multiple precision.
+- Containment, disjointness, refinement, hull, intersection and splitting operations.
+- Validated elementary arithmetic and functions for DP and MP upper intervals.
+- Optional standalone Python bindings (`pyariadne_interval`) for the registered interval types and operations.
 
 ## Dependencies
 
-Interval depends on [ariadne-cps/numeric](https://github.com/ariadne-cps/numeric), included as a Git submodule. Its transitive dependencies are managed through the repository submodules.
+- A C++20 compiler, CMake and Git are required.
+- [Ariadne Numeric](https://github.com/ariadne-cps/numeric) supplies the production numeric types and arithmetic.
+- [Ariadne Build](https://github.com/ariadne-cps/build) supplies shared CMake infrastructure; [Ariadne Testing](https://github.com/ariadne-cps/testing) is a test-only dependency.
+- Python 3.11 or later with development headers is required for optional Python bindings.
+- Doxygen, Python 3, BibTeX and Perl are required for generating the API documentation with citations.
 
 ## Build
 
-Clone the repository together with its Git submodules:
-
 ```bash
-git clone --recurse-submodules https://github.com/ariadne-cps/interval.git
+git clone https://github.com/ariadne-cps/interval.git
 cd interval
 cmake -S . -B build-release -DCMAKE_BUILD_TYPE=Release
 cmake --build build-release --parallel --target ariadne-interval bindings
 cmake --install build-release --prefix install
 ```
 
-A C++20 compiler and CMake are required. Python 3.11+ with
-development headers is required for the optional Python bindings;
-disable them with `-DBUILD_PYTHON_BINDINGS=OFF` if they are not needed.
+For a C++-only build, configure with `-DBUILD_PYTHON_BINDINGS=OFF` and omit the `bindings` target. CMake initializes the pinned dependencies needed by the selected targets; recursive submodule cloning is unnecessary.
 
-## Tests
-
-Build and run C++ and Python tests in a separate Debug build:
+To build and run the standalone C++ tutorial against the installation:
 
 ```bash
-python -m pip install pytest
-cmake -S . -B build-debug -DCMAKE_BUILD_TYPE=Debug -DPYTHON_ENFORCE_TESTS=ON
-cmake --build build-debug --parallel --target tests
-ctest --test-dir build-debug -LE python --output-on-failure
-ctest --test-dir build-debug -L python --output-on-failure
+cmake -S tutorial -B build-tutorial -DCMAKE_PREFIX_PATH="$PWD/install"
+cmake --build build-tutorial --parallel
+./build-tutorial/tutorial_interval
 ```
 
-## Sanitizers
+See the [tutorial guide](tutorial/README) and the [development guide](doc/development.md) for tests, sanitizers, coverage and Doxygen generation.
 
-The Sanitizers workflow runs separate Debug jobs with ThreadSanitizer
-(TSan) and AddressSanitizer + UndefinedBehaviorSanitizer (ASan + UBSan)
-on Ubuntu/Clang. Python bindings are disabled in these jobs.
+## Scientific methods and attribution
 
-## Coverage
-
-Configure a separate Debug build with coverage enabled:
-
-```bash
-mkdir build-coverage
-cd build-coverage
-cmake .. -DCMAKE_BUILD_TYPE=Debug -DCOVERAGE=ON
-cmake --build . --parallel --target coverage
-```
-
-On Ubuntu coverage is generated with GCC/lcov. On macOS it is generated with AppleClang/LLVM coverage tools. CI uploads the macOS coverage report to Codecov.
+The classical endpoint representation, set operations and interval extensions follow standard interval analysis (Moore, Kearfott and Cloud, 2009). Validated arithmetic and directed rounding are implemented in Numeric and delegated to it here. Ariadne's geometric interval square root encloses both inverse branches of squaring; it is not the principal-root interval extension. See the [elementary operator design](doc/elementary_operator_design.md), the Doxygen comments and [module bibliography](doc/references.bib).
 
 ## Contribution guidelines
 

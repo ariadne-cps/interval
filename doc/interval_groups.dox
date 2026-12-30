@@ -1,0 +1,7 @@
+/** \defgroup IntervalModule Interval
+ *  \brief Geometric intervals, set operations and interval extensions.
+ *  \details The endpoint type determines the computational paradigm and
+ *  precision. Validated scalar arithmetic is supplied by Numeric.
+ *  See \cite MooreKearfottCloud2009 for the classical interval framework.
+ */
+

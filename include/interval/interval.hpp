@@ -173,7 +173,12 @@ using ApproximateIntervalFactory = IntervalFactory<Approximation<F>>;
 /** @brief Declare interval arithmetic operations for the supported operand types. */
 template<class U>
 struct DeclareIntervalArithmeticOperations {};
-/** @brief Declare interval arithmetic operations for the supported operand types. */
+/** @brief Declare validated arithmetic for upper intervals.
+ *  @details Standard interval extensions \cite MooreKearfottCloud2009
+ *  are evaluated through Numeric's Bounds operations, preserving the
+ *  selected arithmetic precision. The geometric square-root operation
+ *  is a separate convention defined in the Interval implementation.
+ */
 template<class F>
 struct DeclareIntervalArithmeticOperations<UpperBound<F>>
     : DeclareNumericOperations<UpperInterval<F>>,
@@ -234,7 +239,11 @@ struct DeclareIntervalArithmeticOperations<UpperBound<F>>
     }
 };
 
-/** @brief Declare interval arithmetic operations for the supported operand types. */
+/** @brief Declare approximate arithmetic for approximate intervals.
+ *  @details Addition, subtraction and multiplication apply the classical
+ *  endpoint formulas \cite MooreKearfottCloud2009 with approximate
+ *  arithmetic, not certified outward rounding.
+ */
 template<class F>
 struct DeclareIntervalArithmeticOperations<Approximation<F>>
     : DeclareNumericOperations<ApproximateInterval<F>>,
@@ -263,7 +272,11 @@ struct DeclareIntervalArithmeticOperations<Approximation<F>>
     friend ApproximateInterval<F> sub(const ApproximateInterval<F>& ivl1, const ApproximateInterval<F>& ivl2) {
         return ApproximateInterval<F>(ivl1.lower_bound() - ivl2.upper_bound(), ivl1.upper_bound() - ivl2.lower_bound());
     }
-    /** @brief Return the product of the operands. */
+    /** @brief Return the approximate interval product.
+     *  @details Takes the minimum and maximum of the four endpoint products,
+     *  following the classical interval multiplication formula
+     *  \cite MooreKearfottCloud2009 without a validated rounding guarantee.
+     */
     friend ApproximateInterval<F> mul(const ApproximateInterval<F>& ivl1, const ApproximateInterval<F>& ivl2) {
         auto rll = ivl1.lower_bound() * ivl2.lower_bound();
         auto rlu = ivl1.lower_bound() * ivl2.upper_bound();
@@ -285,12 +298,16 @@ struct DeclareIntervalArithmeticOperations<F> : DeclareIntervalArithmeticOperati
 template<class T, class U>
 concept ConstructibleGivenDefaultPrecision = requires(const T& t, const U& u) { T(u, t.precision()); };
 
-//! \ingroup GeometryModule
-//! \brief Intervals with upper endoint of type \a U.
-//! \details
-//! Not intended for use in basic interval arithmetic; represents a \em geometric rather than a \em numerical object.
-/** @brief Represents an interval of numeric values with endpoints of type U.
- *  @tparam U Endpoint representation determining arithmetic and precision semantics.
+/** @ingroup IntervalModule
+ *  @brief Geometric interval with upper endpoint of type U.
+ *  @tparam U Endpoint representation determining paradigm and precision.
+ *  @details The lower endpoint has type \c decltype(-declval<U>()).
+ *  The classical endpoint representation and interval set operations are
+ *  described in \cite MooreKearfottCloud2009. With upper-bound endpoints
+ *  the stored interval encloses the set; lower-bound endpoints express
+ *  inner information. The endpoint types determine the strength of the
+ *  predicates. Unlike a numerical Bounds object, an Interval represents
+ *  a geometric set, including the geometric inverse-square convention.
  */
 template<class U>
 class Interval

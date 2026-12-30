@@ -105,23 +105,23 @@ using FloatMPApproximateInterval = FloatApproximateInterval<MultiplePrecision>; 
 //!@}
 
 //!@{
-//! \ingroup GeometryModule
+//! \ingroup IntervalModule
 //! \name Type definitions
 
-//! The type used for the domain of a univariate function. \ingroup GeometryModule
+//! The type used for the domain of a univariate function. \ingroup IntervalModule
 typedef FloatDPExactInterval IntervalDomainType;
-//! The type used for an over-approximation to the range of a validated scalar function. \ingroup GeometryModule
+//! The type used for an over-approximation to the range of a validated scalar function. \ingroup IntervalModule
 typedef FloatDPUpperInterval IntervalValidatedRangeType;
-//! The type used for an approximation to the range of an approximate scalar function. \ingroup GeometryModule
+//! The type used for an approximation to the range of an approximate scalar function. \ingroup IntervalModule
 typedef FloatDPApproximateInterval IntervalApproximateRangeType;
 
-//! \brief The type used for testing characteristics of one-dimensional sets. \ingroup GeometryModule
+//! \brief The type used for testing characteristics of one-dimensional sets. \ingroup IntervalModule
 typedef FloatDPExactInterval ExactIntervalType;
-//! \brief The type used for the bounding interval of validated one-dimensional sets. \ingroup GeometryModule
+//! \brief The type used for the bounding interval of validated one-dimensional sets. \ingroup IntervalModule
 typedef FloatDPUpperInterval UpperIntervalType;
-//! \brief The type used for testing boundedness of validated one-dimensional sets. \ingroup GeometryModule
+//! \brief The type used for testing boundedness of validated one-dimensional sets. \ingroup IntervalModule
 typedef FloatDPLowerInterval LowerIntervalType;
-//! \brief The type used for the bounding interval of approximate one-dimensional sets. \ingroup GeometryModule
+//! \brief The type used for the bounding interval of approximate one-dimensional sets. \ingroup IntervalModule
 typedef FloatDPApproximateInterval ApproximateIntervalType;
 //!@}
 

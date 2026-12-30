@@ -22,6 +22,14 @@
  *  along with Ariadne Interval.  If not, see <https://www.gnu.org/licenses/>.
  */
 
+/** @file interval.cpp
+ *  @brief Validated geometric interval operations in DP and MP.
+ *  @details Most operations use the standard interval extensions discussed
+ *  in \cite MooreKearfottCloud2009 by delegating endpoint arithmetic to
+ *  Numeric's Bounds operations. The geometric inverse-square operation
+ *  and the domain treatment of logarithm are documented separately below.
+ */
+
 #include "interval/interval.hpp"
 
 #include "numeric/dyadic.hpp"
@@ -36,6 +44,12 @@ OutputStream& operator<<(OutputStream& os, const Interval<FloatDP>& ivl) {
     return os << "{" << ivl.lower_bound() << ":" << ivl.upper_bound() << "}";
 }
 
+/** @brief Construct a coarse domain using outward binary32 endpoint rounding.
+ *  @details Converts the negated lower endpoint and upper endpoint in upward
+ *  mode and converts back to binary64. For equal input endpoints it attempts
+ *  to enlarge both sides by the smallest positive normal float. This does
+ *  not establish strict enlargement at every magnitude.
+ */
 Interval<FloatDP> widen_domain(const Interval<FloatDPUpperBound>& ivl) {
     auto rnd = FloatDP::get_rounding_mode();
     FloatDP::set_rounding_mode(upward);
@@ -55,6 +69,11 @@ Interval<FloatDP> widen_domain(const Interval<FloatDPUpperBound>& ivl) {
     return res;
 }
 
+/** @brief Construct a coarse approximate domain using nearest binary32 rounding.
+ *  @details Equal converted endpoints trigger an epsilon-scaled adjustment.
+ *  This is an approximate conversion, not a certified outward enclosure
+ *  or a universal nondegeneracy guarantee.
+ */
 Interval<FloatDP> approximate_domain(const Interval<FloatDPUpperBound>& ivl) {
     auto rnd = FloatDP::get_rounding_mode();
     FloatDP::set_rounding_mode(to_nearest);
@@ -149,8 +168,15 @@ FloatDPUpperInterval pow(const FloatDPUpperInterval& ivl, Int n) {
     return make_interval(pow(cast_singleton(ivl), n));
 }
 
+/** @brief Enclose both inverse branches of squaring for a geometric interval.
+ *  @details For a nonempty interval [a,b] with b nonnegative, the hull of
+ *  the inverse image under squaring is [-sqrt(b),sqrt(b)], with the radius
+ *  rounded upward. A negative upper endpoint yields an empty interval.
+ *  This is Ariadne's geometric convention, not the principal-root interval
+ *  extension used by Numeric's Bounds. The implementation tests the upper
+ *  endpoint and does not separately check inverted endpoint order.
+ */
 FloatDPUpperInterval sqrt(const FloatDPUpperInterval& ivl) {
-    // Defining sqrt(I)=hull{x:x^2 in I}, if I=[a,b] with b>=0, then sqrt(I)=[-sqrt(b),+sqrt(b)]
     if (ivl.upper_bound().raw() < 0) {
         return FloatDPUpperInterval::empty_interval();
     } else {
@@ -161,6 +187,12 @@ FloatDPUpperInterval sqrt(const FloatDPUpperInterval& ivl) {
 FloatDPUpperInterval exp(const FloatDPUpperInterval& ivl) {
     return make_interval(exp(cast_singleton(ivl)));
 }
+/** @brief Enclose the logarithm image on the positive part of the interval.
+ *  @details A nonpositive upper endpoint yields an empty result. If the
+ *  interval reaches zero from above, the lower result is negative infinity;
+ *  otherwise the operation delegates to Numeric's Bounds logarithm.
+ *  The resulting enclosure does not certify regularity on the full input.
+ */
 FloatDPUpperInterval log(const FloatDPUpperInterval& ivl) {
     if (ivl.upper_bound().raw() <= 0) {
         return FloatDPUpperInterval::empty_interval();
@@ -264,8 +296,15 @@ FloatMPUpperInterval pow(const FloatMPUpperInterval& ivl, Int n) {
     return make_interval(pow(cast_singleton(ivl), n));
 }
 
+/** @brief Enclose both inverse branches of squaring for a geometric interval.
+ *  @details For a nonempty interval [a,b] with b nonnegative, the hull of
+ *  the inverse image under squaring is [-sqrt(b),sqrt(b)], with the radius
+ *  rounded upward. A negative upper endpoint yields an empty interval.
+ *  This is Ariadne's geometric convention, not the principal-root interval
+ *  extension used by Numeric's Bounds. The implementation tests the upper
+ *  endpoint and does not separately check inverted endpoint order.
+ */
 FloatMPUpperInterval sqrt(const FloatMPUpperInterval& ivl) {
-    // Defining sqrt(I)=hull{x:x^2 in I}, if I=[a,b] with b>=0, then sqrt(I)=[-sqrt(b),+sqrt(b)]
     auto pr = ivl.upper_bound().precision();
     auto inf_ = FloatMP::inf(pr);
     if (ivl.upper_bound().raw() < 0) {
@@ -278,6 +317,12 @@ FloatMPUpperInterval sqrt(const FloatMPUpperInterval& ivl) {
 FloatMPUpperInterval exp(const FloatMPUpperInterval& ivl) {
     return make_interval(exp(cast_singleton(ivl)));
 }
+/** @brief Enclose the logarithm image on the positive part of the interval.
+ *  @details A nonpositive upper endpoint yields an empty result. If the
+ *  interval reaches zero from above, the lower result is negative infinity;
+ *  otherwise the operation delegates to Numeric's Bounds logarithm.
+ *  The resulting enclosure does not certify regularity on the full input.
+ */
 FloatMPUpperInterval log(const FloatMPUpperInterval& ivl) {
     auto pr = ivl.upper_bound().precision();
     auto inf_ = FloatMP::inf(pr);

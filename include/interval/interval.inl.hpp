@@ -239,14 +239,22 @@ inline auto covers(const Interval<UB1>& ivl1, const Interval<UB2>& ivl2) -> decl
     return ivl1.lower_bound() < ivl2.lower_bound() && ivl1.upper_bound() > ivl2.upper_bound();
 }
 
-/** @brief Return the intersection of the operands. */
+/** @brief Return the intersection using maximum lower and minimum upper endpoints.
+ *  @details This is the classical endpoint intersection formula
+ *  \cite MooreKearfottCloud2009. An inverted endpoint order represents
+ *  emptiness; the endpoint types determine the numerical guarantees.
+ */
 template<class UB1, class UB2>
 inline auto
     intersection(const Interval<UB1>& ivl1, const Interval<UB2>& ivl2) -> Interval<decltype(min(declval<UB1>(), declval<UB2>()))> {
     return Interval<decltype(min(declval<UB1>(), declval<UB2>()))>(max(ivl1.lower_bound(), ivl2.lower_bound()), min(ivl1.upper_bound(), ivl2.upper_bound()));
 }
 
-/** @brief Return the smallest representable enclosure containing the operands. */
+/** @brief Return the interval hull using minimum lower and maximum upper endpoints.
+ *  @details Uses the classical endpoint hull formula
+ *  \cite MooreKearfottCloud2009. The numerical guarantees depend on
+ *  the endpoint representation.
+ */
 template<class UB1, class UB2>
 inline auto
     hull(const Interval<UB1>& ivl1, const Interval<UB2>& ivl2) -> Interval<decltype(max(declval<UB1>(), declval<UB2>()))> {
