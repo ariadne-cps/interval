@@ -50,6 +50,18 @@ cmake --build build-tutorial --parallel
 
 See the [tutorial guide](tutorial/README) and the [development guide](doc/development.md) for tests, sanitizers, coverage and Doxygen generation.
 
+Generate the hierarchical documentation with:
+
+```bash
+cmake -S . -B build-docs -DBUILD_PYTHON_BINDINGS=OFF -DDOXYFILE_LATEX=OFF
+cmake --build build-docs --target doc-html
+```
+
+Open `build-docs/docs/html/index.html` and select **Manuals** to access
+background chapters from Numeric and Foundation in the same documentation
+as the Interval API reference. The recovered historical chapters are not
+current API specifications.
+
 ## Scientific methods and attribution
 
 The classical endpoint representation, set operations and interval extensions follow standard interval analysis (Moore, Kearfott and Cloud, 2009). Validated arithmetic and directed rounding are implemented in Numeric and delegated to it here. Ariadne's geometric interval square root encloses both inverse branches of squaring; it is not the principal-root interval extension. See the [elementary operator design](doc/elementary_operator_design.md), the Doxygen comments and [module bibliography](doc/references.bib).
